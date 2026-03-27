@@ -2,12 +2,8 @@ from .bandit.config import BanditEnvConfig
 from .bandit.env import BanditEnv
 from .countdown.config import CountdownEnvConfig
 from .countdown.env import CountdownEnv
-from .sokoban.config import SokobanEnvConfig
-from .sokoban.env import SokobanEnv
 from .frozen_lake.config import FrozenLakeEnvConfig
 from .frozen_lake.env import FrozenLakeEnv
-from .metamathqa.env import MetaMathQAEnv
-from .metamathqa.config import MetaMathQAEnvConfig
 from .lean.config import LeanEnvConfig
 from .lean.env import LeanEnv
 from .sudoku.config import SudokuEnvConfig
@@ -23,9 +19,7 @@ from .rubikscube.env import RubiksCube2x2Env
 REGISTERED_ENVS = {
     'bandit': BanditEnv,
     'countdown': CountdownEnv,
-    'sokoban': SokobanEnv,
     'frozen_lake': FrozenLakeEnv,
-    'metamathqa': MetaMathQAEnv,
     'lean': LeanEnv,
     'deepcoder': DeepCoderEnv,
     'sudoku': SudokuEnv,
@@ -36,15 +30,33 @@ REGISTERED_ENVS = {
 REGISTERED_ENV_CONFIGS = {
     'bandit': BanditEnvConfig,
     'countdown': CountdownEnvConfig,
-    'sokoban': SokobanEnvConfig,
     'frozen_lake': FrozenLakeEnvConfig,
-    'metamathqa': MetaMathQAEnvConfig,
     'deepcoder': DeepCoderEnvConfig,
     'lean': LeanEnvConfig,
     'sudoku': SudokuEnvConfig,
-    'game_2048': Game2048EnvConfig,   
+    'game_2048': Game2048EnvConfig,
     'rubikscube': RubiksCube2x2Config,
 }
+
+# Sokoban needs gym + gym_sokoban + pkg_resources (setuptools<82). MetamathQA uses legacy gym.
+# Defer so other envs (e.g. frozen_lake) still import when setuptools/gym stack is broken.
+try:
+    from .metamathqa.config import MetaMathQAEnvConfig
+    from .metamathqa.env import MetaMathQAEnv
+
+    REGISTERED_ENVS['metamathqa'] = MetaMathQAEnv
+    REGISTERED_ENV_CONFIGS['metamathqa'] = MetaMathQAEnvConfig
+except ImportError:
+    pass
+
+try:
+    from .sokoban.config import SokobanEnvConfig
+    from .sokoban.env import SokobanEnv
+
+    REGISTERED_ENVS['sokoban'] = SokobanEnv
+    REGISTERED_ENV_CONFIGS['sokoban'] = SokobanEnvConfig
+except ImportError:
+    pass
 
 try:
     from .alfworld.env import AlfredTXTEnv
