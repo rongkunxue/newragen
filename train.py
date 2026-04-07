@@ -184,6 +184,7 @@ def run_ppo(config) -> None:
     print(f"CUDA_VISIBLE_DEVICES: {os.environ['CUDA_VISIBLE_DEVICES']}")
     os.environ["ENSURE_CUDA_VISIBLE_DEVICES"] = os.environ.get('CUDA_VISIBLE_DEVICES', '')
     if not ray.is_initialized():
+        print("ray is not initialized")
         # Respect optional ray init config (e.g., num_cpus) and merge required env vars.
         ray_init_cfg = config.get("ray_kwargs", {}).get("ray_init", {})
         ray_init_kwargs = OmegaConf.to_container(ray_init_cfg, resolve=True) if ray_init_cfg is not None else {}
@@ -196,7 +197,7 @@ def run_ppo(config) -> None:
             'TOKENIZERS_PARALLELISM': 'true',
             'NCCL_DEBUG': 'WARN',
             'VLLM_LOGGING_LEVEL': 'WARN',
-            "RAY_DEBUG": "legacy",  # used here for simpler breakpoint()
+            "RAY_DEBUG": "1",
             **runtime_env_env_vars,
         }
         ray_init_kwargs["runtime_env"] = runtime_env
@@ -284,6 +285,7 @@ class TaskRunner:
             role_worker_mapping[Role.RewardModel] = ray.remote(RewardModelWorker)
             mapping[Role.RewardModel] = global_pool_id
 
+        breakpoint()    
         # reward_manager_name = config.reward_model.get("reward_manager", "dummy")
         # print(f'reward_manager_name: {reward_manager_name}')
         # if reward_manager_name == 'dummy':
